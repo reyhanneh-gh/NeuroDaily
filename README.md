@@ -67,9 +67,10 @@ NeuroDaily was created as a practical learning project to explore:
 - Managing user preferences and interaction states.
 - Experimenting with bilingual AI-assisted experiences.
 
-## Acknowledgements
+## 🤍 Acknowledgements
 
 This project is part of my learning journey in Artificial Intelligence and Workflow Automation.
+ Special thanks to [Parnian Institute](https://trainingsitedesign.ir/) for providing the foundation for my learning in Front-end Development and Artificial Intelligence, and to **Parsa Ghorbanian** for his guidance and contribution to my Front-end development an AI journey.
 
-**Developed by:** Reyhaneh Ghalambor
-
+🤍 **Developed by:** Reyhaneh Ghalambor  
+🤍 **Development Period:** November 2026
