@@ -67,6 +67,19 @@ NeuroDaily was created as a practical learning project to explore:
 - Managing user preferences and interaction states.
 - Experimenting with bilingual AI-assisted experiences.
 
+## Project Preview
+
+The following screenshots demonstrate the Telegram interface
+and selected interactions from the NeuroDaily prototype.
+
+> Note: The prototype is currently inactive because the
+> n8n trial period has ended.
+
+| Onboarding | User Goals | Cognitive Exercise |
+|:---:|:---:|:---:|
+| ![Onboarding](screenshots/onboarding.png) | ![User Goals](screenshots/user-goals.png) | ![Exercise](screenshots/exercise.png) |
+
+
 ## 🤍 Acknowledgements
 
 This project is part of my learning journey in Artificial Intelligence and Workflow Automation.
