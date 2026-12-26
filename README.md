@@ -77,7 +77,8 @@ and selected interactions from the NeuroDaily prototype.
 
 | Onboarding | User Goals | Cognitive Exercise |
 |:---:|:---:|:---:|
-| ![Onboarding](screenshots/onboarding.png) | ![User Goals](screenshots/user-goals.png) | ![Exercise](screenshots/exercise.png) |
+| ![Onboarding](https://github.com/user-attachments/assets/38426df6-dac0-4c27-928b-2c9f5d60d363) | ![User Goals](screenshots/user-goals.png) | ![Exercise](screenshots/exercise.png) |
+
 
 
 ## 🤍 Acknowledgements
