@@ -1,0 +1,3937 @@
+{
+  "name": "NeuroDaily – Telegram Onboarding",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message",
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "id": "c30cae89-de3b-495b-b17d-a30bc085c3f5",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "update_type",
+              "type": "string",
+              "value": "={{ $json[\"callback_query\"] ? \"callback_query\" : \"message\" }}"
+            },
+            {
+              "id": "a2",
+              "name": "telegram_user_id",
+              "type": "number",
+              "value": "={{ $json[\"callback_query\"] ? $json[\"callback_query\"].from.id : $json.message.from.id }}"
+            },
+            {
+              "id": "a3",
+              "name": "chat_id",
+              "type": "number",
+              "value": "={{ $json[\"callback_query\"] ? $json[\"callback_query\"].message.chat.id : $json.message.chat.id }}"
+            },
+            {
+              "id": "a4",
+              "name": "first_name",
+              "type": "string",
+              "value": "={{ ($json[\"callback_query\"] ? $json[\"callback_query\"].from.first_name : $json.message.from.first_name) || \"\" }}"
+            },
+            {
+              "id": "a5",
+              "name": "text",
+              "type": "string",
+              "value": "={{ ($json.message && $json.message.text) ? $json.message.text.trim() : \"\" }}"
+            },
+            {
+              "id": "a6",
+              "name": "callback_data",
+              "type": "string",
+              "value": "={{ $json[\"callback_query\"] ? ($json[\"callback_query\"].data || \"\") : \"\" }}"
+            },
+            {
+              "id": "a7",
+              "name": "callback_query_id",
+              "type": "string",
+              "value": "={{ $json[\"callback_query\"] ? $json[\"callback_query\"].id : \"\" }}"
+            },
+            {
+              "id": "a8",
+              "name": "message_id",
+              "type": "number",
+              "value": "={{ $json[\"callback_query\"] ? $json[\"callback_query\"].message.message_id : $json.message.message_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9e69b89f-c7a5-4e5c-989c-2d69b56505ef",
+      "name": "Normalize Telegram Update",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        272,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "REPLACE_WITH_YOUR_DATA_TABLE_ID",
+          "cachedResultName": "neurodaily_users (create this table first)"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "telegram_user_id",
+              "keyValue": "={{ String($json.telegram_user_id) }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "d82f75c8-be9a-4fb8-ba35-79c5352137b9",
+      "name": "Look Up User",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        496,
+        336
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1",
+              "name": "update_type",
+              "type": "string",
+              "value": "={{ $(\"Normalize Telegram Update\").item.json.update_type }}"
+            },
+            {
+              "id": "c2",
+              "name": "telegram_user_id",
+              "type": "string",
+              "value": "={{ String($(\"Normalize Telegram Update\").item.json.telegram_user_id) }}"
+            },
+            {
+              "id": "c3",
+              "name": "chat_id",
+              "type": "number",
+              "value": "={{ $(\"Normalize Telegram Update\").item.json.chat_id }}"
+            },
+            {
+              "id": "c4",
+              "name": "message_id",
+              "type": "number",
+              "value": "={{ $(\"Normalize Telegram Update\").item.json.message_id }}"
+            },
+            {
+              "id": "c5",
+              "name": "first_name",
+              "type": "string",
+              "value": "={{ $(\"Normalize Telegram Update\").item.json.first_name }}"
+            },
+            {
+              "id": "c6",
+              "name": "text",
+              "type": "string",
+              "value": "={{ $(\"Normalize Telegram Update\").item.json.text }}"
+            },
+            {
+              "id": "c7",
+              "name": "callback_data",
+              "type": "string",
+              "value": "={{ $(\"Normalize Telegram Update\").item.json.callback_data }}"
+            },
+            {
+              "id": "c8",
+              "name": "callback_query_id",
+              "type": "string",
+              "value": "={{ $(\"Normalize Telegram Update\").item.json.callback_query_id }}"
+            },
+            {
+              "id": "c9",
+              "name": "user_exists",
+              "type": "boolean",
+              "value": "={{ !$json[\"error\"] && !!$json[\"telegram_user_id\"] }}"
+            },
+            {
+              "id": "c19",
+              "name": "lookup_failed",
+              "type": "boolean",
+              "value": "={{ !!$json[\"error\"] }}"
+            },
+            {
+              "id": "c10",
+              "name": "language",
+              "type": "string",
+              "value": "={{ $json[\"language\"] || \"\" }}"
+            },
+            {
+              "id": "c11",
+              "name": "ui_lang",
+              "type": "string",
+              "value": "={{ $json[\"language\"] === \"fa\" ? \"fa\" : \"en\" }}"
+            },
+            {
+              "id": "c12",
+              "name": "cognitive_goals",
+              "type": "string",
+              "value": "={{ $json[\"cognitive_goals\"] || \"\" }}"
+            },
+            {
+              "id": "c13",
+              "name": "exercise_preference",
+              "type": "string",
+              "value": "={{ $json[\"exercise_preference\"] || \"\" }}"
+            },
+            {
+              "id": "c14",
+              "name": "onboarding_step",
+              "type": "string",
+              "value": "={{ $json[\"onboarding_step\"] || \"\" }}"
+            },
+            {
+              "id": "c15",
+              "name": "onboarding_completed",
+              "type": "boolean",
+              "value": "={{ $json[\"onboarding_completed\"] === true }}"
+            },
+            {
+              "id": "c16",
+              "name": "registered_at",
+              "type": "string",
+              "value": "={{ $json[\"registered_at\"] ? new Date($json[\"registered_at\"]).toISOString() : \"\" }}"
+            },
+            {
+              "id": "c17",
+              "name": "save_profile",
+              "type": "boolean",
+              "value": "={{ false }}"
+            },
+            {
+              "id": "c18",
+              "name": "next_screen",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "c20",
+              "name": "last_exercise_format",
+              "type": "string",
+              "value": "={{ $json[\"last_exercise_format\"] || \"\" }}"
+            },
+            {
+              "id": "c21",
+              "name": "last_exercise_goal",
+              "type": "string",
+              "value": "={{ $json[\"last_exercise_goal\"] || \"\" }}"
+            },
+            {
+              "id": "c22",
+              "name": "current_exercise_id",
+              "type": "string",
+              "value": "={{ $json[\"current_exercise_id\"] || \"\" }}"
+            },
+            {
+              "id": "c23",
+              "name": "current_correct_option",
+              "type": "number",
+              "value": "={{ typeof $json[\"current_correct_option\"] === \"number\" ? $json[\"current_correct_option\"] : -1 }}"
+            },
+            {
+              "id": "c24",
+              "name": "current_exercise_feedback",
+              "type": "string",
+              "value": "={{ $json[\"current_exercise_feedback\"] || \"\" }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8c0b4a07-cc22-4a1b-a783-d383c830c3a1",
+      "name": "Build User Context",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        800,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    },
+                    "rightValue": "/start",
+                    "id": "b73bdec8-67ba-4b34-ad87-73e74b8133d7"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Start Command"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.update_type }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "callback_query",
+                    "id": "8344005f-1e23-4cb3-801e-347a7240dce3"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Button Tap"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c2010299-6286-4161-8bd5-ea1eed351d2f",
+                    "leftValue": "={{ $json.onboarding_step }}",
+                    "rightValue": "timezone_custom",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Custom Timezone Input"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Other"
+        }
+      },
+      "id": "c43fd589-8151-446e-b039-ffaa8b3a1858",
+      "name": "Route Update Type",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1024,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    },
+                    "rightValue": "/start",
+                    "id": "27c1395a-9121-4fa8-80b6-7b9264ddbe05"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Start"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.callback_data }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    },
+                    "rightValue": "^lang:(en|fa)$",
+                    "id": "4d0fedd1-0cde-47e8-a6d0-84b51ec4cbf0"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Language"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.callback_data }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    },
+                    "rightValue": "^goal:(concentration|memory|attention|problem_solving|mental_flexibility|motor_coordination)$",
+                    "id": "f9e5336f-fe33-40e1-996a-755b03e144d0"
+                  },
+                  {
+                    "leftValue": "={{ $json.user_exists }}",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "id": "1428836a-2925-48b3-92ec-c8530ca293f6"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Toggle Goal"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.callback_data }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "goals:done",
+                    "id": "e6a0267f-5c71-4832-bfda-9dc6d397a36a"
+                  },
+                  {
+                    "leftValue": "={{ $json.user_exists }}",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "id": "a56559e5-b03c-498a-b8c9-77c707809145"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Goals Done"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.callback_data }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    },
+                    "rightValue": "^pref:(online|offline|both)$",
+                    "id": "9b1222cf-f340-4310-8f24-408092d3f384"
+                  },
+                  {
+                    "leftValue": "={{ $json.user_exists }}",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "id": "65629f89-1986-4dfa-ae40-795ba7133174"
+                  },
+                  {
+                    "leftValue": "={{ $json.cognitive_goals }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    },
+                    "id": "52c89b09-aa52-4990-a92b-e6c18dd5a19e"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Exercise Preference"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "87b08840-0739-4063-bbee-bb52257d26aa",
+                    "leftValue": "={{ $json.callback_data }}",
+                    "rightValue": "^timezone:(Asia/Tehran|Europe/Berlin|Europe/London|America/New_York|America/Los_Angeles|Asia/Dubai|Asia/Kolkata|Asia/Tokyo|other)$",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Timezone"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Menu or Other"
+        }
+      },
+      "id": "62ac1553-901f-42de-9995-b97f1edecd4c",
+      "name": "Route User Action",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1328,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "s1",
+              "name": "onboarding_step",
+              "type": "string",
+              "value": "={{ $json.user_exists ? $json.onboarding_step : \"language\" }}"
+            },
+            {
+              "id": "s2",
+              "name": "save_profile",
+              "type": "boolean",
+              "value": "={{ !$json.user_exists }}"
+            },
+            {
+              "id": "s3",
+              "name": "next_screen",
+              "type": "string",
+              "value": "={{ !$json.user_exists ? \"language_picker\" : ($json.onboarding_completed ? \"welcome_back\" : ($json.onboarding_step === \"preference\" ? \"preference_picker\" : ($json.onboarding_step === \"goals\" ? \"goals_picker\" : \"language_picker\"))) }}"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "62d11d22-d3ad-4516-a487-5bd6f926cce1",
+      "name": "Prepare Start Screen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1552,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "u1",
+              "name": "registered_at",
+              "type": "string",
+              "value": "={{ $json.registered_at || $now.toISO() }}"
+            },
+            {
+              "id": "u2",
+              "name": "updated_at",
+              "type": "string",
+              "value": "={{ $now.toISO() }}"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "08740727-d8ef-47f9-9e7c-b5cecc204ccf",
+      "name": "Stage Profile Update",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1776,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.save_profile }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "id": "cc1161e2-024c-4052-a6ab-a0b59f2428c6"
+            },
+            {
+              "leftValue": "={{ $json.lookup_failed }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              },
+              "id": "724dafba-15af-4278-8b47-61e5ea80ee7c"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d3bf3b7f-680c-481e-ab57-6805567b3fba",
+      "name": "Needs Database Save?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2000,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "REPLACE_WITH_YOUR_DATA_TABLE_ID",
+          "cachedResultName": "neurodaily_users (create this table first)"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "telegram_user_id",
+              "keyValue": "={{ $json.telegram_user_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "value": {
+            "telegram_user_id": "={{ $json.telegram_user_id }}",
+            "first_name": "={{ $json.first_name }}",
+            "language": "={{ $json.language }}",
+            "cognitive_goals": "={{ $json.cognitive_goals }}",
+            "exercise_preference": "={{ $json.exercise_preference }}",
+            "onboarding_step": "={{ $json.onboarding_step }}",
+            "onboarding_completed": "={{ $json.onboarding_completed }}",
+            "registered_at": "={{ $json.registered_at }}",
+            "updated_at": "={{ $json.updated_at }}"
+          },
+          "schema": [
+            {
+              "id": "telegram_user_id",
+              "displayName": "telegram_user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "first_name",
+              "displayName": "first_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "language",
+              "displayName": "language",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "cognitive_goals",
+              "displayName": "cognitive_goals",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "exercise_preference",
+              "displayName": "exercise_preference",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "onboarding_step",
+              "displayName": "onboarding_step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "onboarding_completed",
+              "displayName": "onboarding_completed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "registered_at",
+              "displayName": "registered_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "150c092e-7ef6-4f1d-84bf-7c23092ebe88",
+      "name": "Save User Profile",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2224,
+        640
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ JSON.stringify(Object.assign({}, $(\"Stage Profile Update\").item.json, { profile_saved: String($json[\"telegram_user_id\"] || \"\") === $(\"Stage Profile Update\").item.json.telegram_user_id, next_screen: (!$(\"Stage Profile Update\").item.json.lookup_failed && String($json[\"telegram_user_id\"] || \"\") === $(\"Stage Profile Update\").item.json.telegram_user_id) ? $(\"Stage Profile Update\").item.json.next_screen : \"service_error\" })) }}",
+        "options": {}
+      },
+      "id": "9ca3fb9f-3861-41fb-9901-f914b1923394",
+      "name": "Check Save Result",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2448,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.next_screen }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "language_picker",
+                    "id": "de260b49-baca-4310-a4cb-c84cf112e454"
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "Language Picker"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.next_screen }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "language_confirmed",
+                    "id": "26e1729d-f8a4-495a-9800-fc4818bb95a7"
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "Language Confirmed"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.next_screen }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "goals_picker",
+                    "id": "80da0147-22b3-428d-8b88-daaaa43fc76a"
+                  },
+                  {
+                    "leftValue": "={{ $json.next_screen }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "goals_empty",
+                    "id": "b0402f42-cfd9-4832-8f7a-ac523a56fcbe"
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "Goals Picker"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.next_screen }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "goals_picker_edit",
+                    "id": "eb7aa6bb-6941-4066-b0c4-bf854d219c96"
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "Goals Toggled"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.next_screen }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "preference_picker",
+                    "id": "6b2c5a40-f1a3-49e5-9e7f-f196b257be1a"
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "Preference Picker"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.next_screen }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "registration_complete",
+                    "id": "c3171adb-0cb4-49da-bd82-7c6b1e9d75b2"
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "Registration Complete"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.next_screen }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "welcome_back",
+                    "id": "72dd3aa0-ee1b-4538-ba60-f17e7c911b2d"
+                  },
+                  {
+                    "leftValue": "={{ $json.next_screen }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "main_menu",
+                    "id": "2f0f3298-b72e-4875-80c7-7ceb43a58608"
+                  },
+                  {
+                    "leftValue": "={{ $json.next_screen }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "settings_saved",
+                    "id": "29820914-9300-4236-8b98-b1eb5dd71b81"
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "Main Menu"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.next_screen }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "settings_menu",
+                    "id": "3c271c59-14b8-49ad-99e6-71c4eccd40c2"
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "Settings Menu"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.next_screen }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "coming_soon",
+                    "id": "d65173e9-803b-4d31-bd14-ff51f1e99c70"
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "Coming Soon"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.next_screen }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "service_error",
+                    "id": "55f54069-265c-44f2-8676-c868e1fbb13a"
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "Service Error"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.next_screen }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "daily_practice",
+                    "id": "7a2d353a-4091-4aaf-b60a-685e1a9d56d3"
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "Daily Practice"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.next_screen }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "exercise_answer",
+                    "id": "0cb9073f-e8f6-4f0a-834d-b6737eae6732"
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "Exercise Answer"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "75680fb5-8ec2-46b2-9838-7a3562360729",
+                    "leftValue": "={{ $json.next_screen }}",
+                    "rightValue": "timezone_selection",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Timezone Selection"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Start Hint"
+        }
+      },
+      "id": "9e467f59-58be-47cd-adae-63028f88154b",
+      "name": "Route Next Screen",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2720,
+        944
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $(\"Route Next Screen\").item.json.chat_id }}",
+        "text": "={{ $(\"Route Next Screen\").item.json.onboarding_completed ? ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"🌐 زبان مورد نظرت رو انتخاب کن:\" : \"🌐 Choose your preferred language:\") : \"🧠 Welcome to NeuroDaily!\\n\\nYour little companion for exploring the fascinating world of your brain.\\n\\nBefore we begin, let's choose your preferred language!\" }}",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "🇬🇧 English",
+                    "additionalFields": {
+                      "callback_data": "lang:en"
+                    }
+                  },
+                  {
+                    "text": "🇮🇷 فارسی",
+                    "additionalFields": {
+                      "callback_data": "lang:fa"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "975cc090-e4ec-46e8-9fc9-a87a305861bf",
+      "name": "Send Welcome & Language Picker",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3024,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $(\"Route Next Screen\").item.json.chat_id }}",
+        "text": "={{ ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"عالیه! 💚 از این به بعد نورودیلی باهات به زبان فارسی صحبت می‌کنه. بیا با هم دنیای مغز رو کشف کنیم!\" : \"Wonderful! 💚 NeuroDaily will communicate with you in English from now on. Let's explore your brain together!\") }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "6bd26f66-4c88-4037-bf72-e9fef76e99b9",
+      "name": "Send Language Confirmation",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3584,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $(\"Route Next Screen\").item.json.chat_id }}",
+        "text": "={{ ($(\"Route Next Screen\").item.json.next_screen === \"goals_empty\" ? ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"⚠️ لطفاً حداقل یک مورد رو انتخاب کن.\\\\n\\\\n\" : \"⚠️ Please select at least one area.\\\\n\\\\n\") : \"\") + ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"دوست داری روی کدوم مهارت‌های شناختی کار کنی؟ می‌تونی چند مورد رو انتخاب کنی.\" : \"What would you like to work on? You can select multiple areas.\") }}",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ ($(\"Route Next Screen\").item.json.cognitive_goals.split(\",\").includes(\"concentration\") ? \"✅ \" : \"\") + ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"تمرکز\" : \"Concentration\") }}",
+                    "additionalFields": {
+                      "callback_data": "goal:concentration"
+                    }
+                  },
+                  {
+                    "text": "={{ ($(\"Route Next Screen\").item.json.cognitive_goals.split(\",\").includes(\"memory\") ? \"✅ \" : \"\") + ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"حافظه\" : \"Memory\") }}",
+                    "additionalFields": {
+                      "callback_data": "goal:memory"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ ($(\"Route Next Screen\").item.json.cognitive_goals.split(\",\").includes(\"attention\") ? \"✅ \" : \"\") + ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"توجه\" : \"Attention\") }}",
+                    "additionalFields": {
+                      "callback_data": "goal:attention"
+                    }
+                  },
+                  {
+                    "text": "={{ ($(\"Route Next Screen\").item.json.cognitive_goals.split(\",\").includes(\"problem_solving\") ? \"✅ \" : \"\") + ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"حل مسئله\" : \"Problem solving\") }}",
+                    "additionalFields": {
+                      "callback_data": "goal:problem_solving"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ ($(\"Route Next Screen\").item.json.cognitive_goals.split(\",\").includes(\"mental_flexibility\") ? \"✅ \" : \"\") + ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"انعطاف‌پذیری ذهنی\" : \"Mental flexibility\") }}",
+                    "additionalFields": {
+                      "callback_data": "goal:mental_flexibility"
+                    }
+                  },
+                  {
+                    "text": "={{ ($(\"Route Next Screen\").item.json.cognitive_goals.split(\",\").includes(\"motor_coordination\") ? \"✅ \" : \"\") + ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"هماهنگی حرکتی\" : \"Motor coordination\") }}",
+                    "additionalFields": {
+                      "callback_data": "goal:motor_coordination"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"✔️ تأیید و ادامه\" : \"✔️ Done\") }}",
+                    "additionalFields": {
+                      "callback_data": "goals:done"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "9e19eb26-b18b-4f05-aa8c-27d472422ef4",
+      "name": "Send Cognitive Goals Picker",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3248,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "editMessageText",
+        "chatId": "={{ $(\"Route Next Screen\").item.json.chat_id }}",
+        "messageId": "={{ $(\"Route Next Screen\").item.json.message_id }}",
+        "replyMarkup": "inlineKeyboard",
+        "text": "={{ ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"دوست داری روی کدوم مهارت‌های شناختی کار کنی؟ می‌تونی چند مورد رو انتخاب کنی.\" : \"What would you like to work on? You can select multiple areas.\") }}",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ ($(\"Route Next Screen\").item.json.cognitive_goals.split(\",\").includes(\"concentration\") ? \"✅ \" : \"\") + ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"تمرکز\" : \"Concentration\") }}",
+                    "additionalFields": {
+                      "callback_data": "goal:concentration"
+                    }
+                  },
+                  {
+                    "text": "={{ ($(\"Route Next Screen\").item.json.cognitive_goals.split(\",\").includes(\"memory\") ? \"✅ \" : \"\") + ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"حافظه\" : \"Memory\") }}",
+                    "additionalFields": {
+                      "callback_data": "goal:memory"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ ($(\"Route Next Screen\").item.json.cognitive_goals.split(\",\").includes(\"attention\") ? \"✅ \" : \"\") + ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"توجه\" : \"Attention\") }}",
+                    "additionalFields": {
+                      "callback_data": "goal:attention"
+                    }
+                  },
+                  {
+                    "text": "={{ ($(\"Route Next Screen\").item.json.cognitive_goals.split(\",\").includes(\"problem_solving\") ? \"✅ \" : \"\") + ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"حل مسئله\" : \"Problem solving\") }}",
+                    "additionalFields": {
+                      "callback_data": "goal:problem_solving"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ ($(\"Route Next Screen\").item.json.cognitive_goals.split(\",\").includes(\"mental_flexibility\") ? \"✅ \" : \"\") + ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"انعطاف‌پذیری ذهنی\" : \"Mental flexibility\") }}",
+                    "additionalFields": {
+                      "callback_data": "goal:mental_flexibility"
+                    }
+                  },
+                  {
+                    "text": "={{ ($(\"Route Next Screen\").item.json.cognitive_goals.split(\",\").includes(\"motor_coordination\") ? \"✅ \" : \"\") + ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"هماهنگی حرکتی\" : \"Motor coordination\") }}",
+                    "additionalFields": {
+                      "callback_data": "goal:motor_coordination"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"✔️ تأیید و ادامه\" : \"✔️ Done\") }}",
+                    "additionalFields": {
+                      "callback_data": "goals:done"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "id": "8517488b-491c-49bd-bd53-629b9ab085b6",
+      "name": "Update Goals Checkmarks",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3024,
+        704
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $(\"Route Next Screen\").item.json.chat_id }}",
+        "text": "={{ ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"چه نوع تمرین روزانه‌ای رو ترجیح می‌دی؟\" : \"Which type of daily exercise do you prefer?\") }}",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ ($(\"Route Next Screen\").item.json.exercise_preference === \"online\" ? \"✅ \" : \"\") + ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"🎮 کوییزهای آنلاین\" : \"🎮 Online quizzes\") }}",
+                    "additionalFields": {
+                      "callback_data": "pref:online"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ ($(\"Route Next Screen\").item.json.exercise_preference === \"offline\" ? \"✅ \" : \"\") + ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"👐 تمرین‌های آفلاین\" : \"👐 Offline exercises\") }}",
+                    "additionalFields": {
+                      "callback_data": "pref:offline"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ ($(\"Route Next Screen\").item.json.exercise_preference === \"both\" ? \"✅ \" : \"\") + ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"🌱 هر دو\" : \"🌱 Both\") }}",
+                    "additionalFields": {
+                      "callback_data": "pref:both"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "9dea3b20-a5b4-40b3-a834-808bb56da7c9",
+      "name": "Send Exercise Preference Picker",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3024,
+        896
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $(\"Route Next Screen\").item.json.chat_id }}",
+        "text": "={{ $(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"همه‌چیز آماده‌ست! 💚 پروفایل نورودیلی تو ساخته شد.\\n\\nاز این به بعد تمرین‌های روزانه رو بر اساس علایقت برات شخصی‌سازی می‌کنیم.\\n\\nسفر جذابت برای کشف دنیای مغز از همین حالا شروع می‌شه!\" : \"You're all set! 💚 Your NeuroDaily profile has been created.\\n\\nWe'll use your preferences to personalize your daily brain exercises.\\n\\nYour journey of exploring the brain starts now!\" }}",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"🎮 تمرین روزانه\" : \"🎮 Daily Practice\") }}",
+                    "additionalFields": {
+                      "callback_data": "menu:practice"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"📊 پیشرفت من\" : \"📊 My Progress\") }}",
+                    "additionalFields": {
+                      "callback_data": "menu:progress"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"⚙️ تنظیمات\" : \"⚙️ Settings\") }}",
+                    "additionalFields": {
+                      "callback_data": "menu:settings"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "4264a8ce-aafb-4d58-b617-da2b68468d64",
+      "name": "Send Registration Complete & Menu",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3024,
+        1088
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $(\"Route Next Screen\").item.json.chat_id }}",
+        "text": "={{ $(\"Route Next Screen\").item.json.next_screen === \"settings_saved\" ? ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"✅ تنظیماتت ذخیره شد.\" : \"✅ Your settings have been saved.\") : ($(\"Route Next Screen\").item.json.next_screen === \"welcome_back\" ? ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"خوش برگشتی \" + ($(\"Route Next Screen\").item.json.first_name || \"\").replace(/&/g, \"&amp;\").replace(/</g, \"&lt;\").replace(/>/g, \"&gt;\") + \"! 💚 امروز دوست داری چی کار کنیم؟\" : \"Welcome back, \" + ($(\"Route Next Screen\").item.json.first_name || \"\").replace(/&/g, \"&amp;\").replace(/</g, \"&lt;\").replace(/>/g, \"&gt;\") + \"! 💚 What would you like to do today?\") : ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"🏠 منوی اصلی\" : \"🏠 Main menu\")) }}",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"🎮 تمرین روزانه\" : \"🎮 Daily Practice\") }}",
+                    "additionalFields": {
+                      "callback_data": "menu:practice"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"📊 پیشرفت من\" : \"📊 My Progress\") }}",
+                    "additionalFields": {
+                      "callback_data": "menu:progress"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"⚙️ تنظیمات\" : \"⚙️ Settings\") }}",
+                    "additionalFields": {
+                      "callback_data": "menu:settings"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "e74db819-d17d-4f19-9960-c5c6578de22c",
+      "name": "Send Main Menu",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3024,
+        1280
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $(\"Route Next Screen\").item.json.chat_id }}",
+        "text": "={{ $(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"⚙️ تنظیمات\\n\\nزبان: فارسی\\nاهداف: \" + ($(\"Route Next Screen\").item.json.cognitive_goals.split(\",\").filter(g => g).map(g => ({concentration: \"تمرکز\", memory: \"حافظه\", attention: \"توجه\", problem_solving: \"حل مسئله\", mental_flexibility: \"انعطاف‌پذیری ذهنی\", motor_coordination: \"هماهنگی حرکتی\"})[g] || g).join(\", \") || \"-\") + \"\\nنوع تمرین: \" + (({online: \"کوییزهای آنلاین\", offline: \"تمرین‌های آفلاین\", both: \"هر دو\"})[$(\"Route Next Screen\").item.json.exercise_preference] || \"-\") + \"\\n\\nچه چیزی رو می‌خوای تغییر بدی؟\" : \"⚙️ Settings\\n\\nLanguage: English\\nGoals: \" + ($(\"Route Next Screen\").item.json.cognitive_goals.split(\",\").filter(g => g).map(g => ({concentration: \"Concentration\", memory: \"Memory\", attention: \"Attention\", problem_solving: \"Problem solving\", mental_flexibility: \"Mental flexibility\", motor_coordination: \"Motor coordination\"})[g] || g).join(\", \") || \"-\") + \"\\nExercise type: \" + (({online: \"Online quizzes\", offline: \"Offline exercises\", both: \"Both\"})[$(\"Route Next Screen\").item.json.exercise_preference] || \"-\") + \"\\n\\nWhat would you like to change?\" }}",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"🌐 زبان\" : \"🌐 Language\") }}",
+                    "additionalFields": {
+                      "callback_data": "set:lang"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"🧠 اهداف شناختی\" : \"🧠 Cognitive goals\") }}",
+                    "additionalFields": {
+                      "callback_data": "set:goals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"🏃 نوع تمرین\" : \"🏃 Exercise type\") }}",
+                    "additionalFields": {
+                      "callback_data": "set:pref"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"⬅️ بازگشت به منو\" : \"⬅️ Back to menu\") }}",
+                    "additionalFields": {
+                      "callback_data": "set:back"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "720eb329-b7dd-4adf-a513-dd65c9a89d31",
+      "name": "Send Settings Menu",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3024,
+        1472
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $(\"Route Next Screen\").item.json.chat_id }}",
+        "text": "={{ ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"🚧 این بخش به‌زودی اضافه می‌شه! منتظر باش 💚\" : \"🚧 This feature is coming soon! Stay tuned 💚\") }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "2bd89775-b023-428a-acdc-02fd065dbacc",
+      "name": "Send Coming Soon Notice",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3024,
+        1664
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $(\"Route Next Screen\").item.json.chat_id }}",
+        "text": "⚠️ Sorry, something went wrong on our side. Please try again in a moment.\n\n⚠️ متأسفانه مشکلی پیش اومد. لطفاً چند لحظه دیگه دوباره امتحان کن.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "3dd5c2ce-d011-4151-b5a6-00100ee7e8d4",
+      "name": "Send Service Error",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3024,
+        1856
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "x1",
+              "name": "exercise_goal",
+              "type": "string",
+              "value": "={{ $json.cognitive_goals.split(\",\").filter(g => g)[($json.cognitive_goals.split(\",\").filter(g => g).indexOf($json.last_exercise_goal) + 1) % Math.max($json.cognitive_goals.split(\",\").filter(g => g).length, 1)] || \"attention\" }}"
+            },
+            {
+              "id": "x2",
+              "name": "exercise_format",
+              "type": "string",
+              "value": "={{ $json.exercise_preference === \"offline\" ? \"offline\" : ($json.exercise_preference === \"both\" ? ($json.last_exercise_format === \"online\" ? \"offline\" : \"online\") : \"online\") }}"
+            },
+            {
+              "id": "x3",
+              "name": "exercise_id",
+              "type": "string",
+              "value": "={{ String($execution.id) }}"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "3bb18004-b3a1-42e4-aa42-5b7050952306",
+      "name": "Plan Exercise",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3024,
+        2048
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Create one exercise with these parameters:\n- language: {{ $json.ui_lang }} ({{ $json.ui_lang === \"fa\" ? \"Persian / Farsi\" : \"English\" }})\n- format: {{ $json.exercise_format }}\n- goal: {{ $json.exercise_goal }}\n- variation seed: {{ $json.exercise_id }}\n\nReturn only the JSON object.",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are the exercise designer for NeuroDaily, a bilingual (English/Persian) Telegram bot that offers short, science-informed cognitive exercises to ordinary adults.\n\nReturn ONLY one valid JSON object. No Markdown, no code fences, no text before or after the JSON.\n\nRequired JSON keys (all must be present):\n{\"language\":\"en|fa\",\"format\":\"online|offline\",\"goal\":\"<goal key>\",\"title\":\"\",\"difficulty\":\"easy|medium|hard\",\"duration_minutes\":3,\"instructions\":\"\",\"interaction_type\":\"multiple_choice|self_report\",\"question\":\"\",\"options\":[],\"correct_answer\":\"\",\"answer_explanation\":\"\",\"offline_activity\":\"\",\"reflection_question\":\"\",\"cognitive_process\":\"\",\"scientific_rationale\":\"\",\"evidence_note\":\"\"}\n\nGeneral rules:\n- \"language\", \"format\" and \"goal\" must exactly equal the requested values. Keys and the enum values of language, format, goal, difficulty and interaction_type stay in English.\n- Every user-facing string (title, instructions, question, options, correct_answer, answer_explanation, offline_activity, reflection_question, cognitive_process, scientific_rationale, evidence_note) must be written entirely in the requested language. For \"fa\" write natural, warm, everyday Persian in Persian script (not a literal translation). In Persian text, a well-known Latin scientific abbreviation or term (for example fMRI or n-back) may appear at most once or twice inside a Persian sentence; never write English sentences or English options. For \"en\" write clear, friendly English.\n- Create one ORIGINAL exercise that genuinely loads the requested cognitive process. Do not use generic riddles, trivia, wordplay or famous puzzles. Use the variation seed to pick a different task type and content each time.\n- Keep it safe and accessible for ordinary adults: no special equipment (pen and paper or common household objects are fine only if clearly stated in the instructions), no risky physical movements, nothing to do while driving, no medical or diagnostic framing.\n- Plain text only inside strings: no HTML, no Markdown symbols such as * or #. Use short sentences readable on a phone.\n- Length limits: title up to 60 characters; instructions up to 400; question up to 600; each option up to 80; answer_explanation up to 400; offline_activity up to 900; reflection_question up to 200; cognitive_process up to 120; scientific_rationale up to 350; evidence_note up to 250. duration_minutes is an integer from 1 to 10.\n\nGoal guidance (pick one fitting task family, vary it across sessions):\n- concentration: sustained attention on a multi-step mental task, e.g. tracking a running total through a sequence, counting specific targets in a long string, following a chain of operations. Offline: single-task focus such as counting breaths or slow focused observation.\n- memory: working memory, i.e. holding AND manipulating information: reorder or reverse a sequence, apply several transformations in order, update a list by rules, n-back style judgements. Because online text stays visible, design items whose difficulty comes from mental manipulation, not from hiding information. Offline: study a short list, do a brief distraction task, then recall; or try the method of loci.\n- attention: selective attention and inhibitory control: find a target among very similar distractors, count one symbol among look-alikes, resolve Stroop-like conflicts described in text. Offline: structured visual or auditory search in the surroundings.\n- problem_solving: deduction, planning or rule induction with exactly one valid solution (e.g. ordering constraints, scheduling, pattern rules). Offline: a planning or arrangement puzzle using coins, paper or household items.\n- mental_flexibility: set shifting and task switching: alternate between two stated rules, re-classify items by a new rule, switch perspectives. Offline: alternating-rule activities or alternative-uses generation.\n- motor_coordination: offline is strongly preferred: bilateral coordination, finger sequencing, simple balance or hand-eye tasks with seated alternatives and a note to stop if there is pain or dizziness. If the format is online, use a motor planning or mental rotation question about hand or body movements, and say in evidence_note that real motor practice needs physical movement.\n\nFormat rules:\n- online: interaction_type \"multiple_choice\". \"question\" is the task. \"options\" has exactly 4 distinct strings without letter prefixes. Exactly one option is unambiguously correct under the stated rules; verify your solution step by step before answering. \"correct_answer\" is character-for-character identical to that option. \"answer_explanation\" explains briefly why it is correct. The instructions and question must not reveal or hint at the answer. \"offline_activity\" is \"\" and \"reflection_question\" is \"\".\n- offline: interaction_type \"self_report\". \"question\" is \"\", \"options\" is [], \"correct_answer\" is \"\", \"answer_explanation\" is \"\". \"offline_activity\" gives clear numbered steps, each on its own line. \"instructions\" briefly frames the activity. \"reflection_question\" is REQUIRED: one short, open question in the requested language that helps the user notice how the activity went for them (for example what was hardest or which strategy helped). Do not put the reflection question inside instructions or offline_activity.\n\nScience rules:\n- \"cognitive_process\": name the specific process (e.g. working memory updating, selective attention, inhibitory control, sustained attention, cognitive flexibility, planning, bimanual coordination).\n- \"scientific_rationale\": 1 to 3 sentences explaining how the task engages that process, in responsible language. Do not invent studies, statistics, authors or citations.\n- \"evidence_note\": a brief, honest note that practising a task mainly improves performance on that task, that transfer to broad everyday abilities is limited and still debated, and that this is practice, not a test or diagnosis.\n- Never claim that the exercise raises IQ or general intelligence, permanently increases cognitive ability, guarantees benefits, or treats or diagnoses any condition."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "c6468cf4-cccc-4444-91e5-c99aec5b90b6",
+      "name": "Generate Exercise",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        4048,
+        512
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5.4-mini",
+          "cachedResultName": "gpt-5.4-mini"
+        },
+        "builtInTools": {},
+        "options": {
+          "reasoningEffort": "low",
+          "timeout": 60000,
+          "maxRetries": 2
+        }
+      },
+      "id": "53a068f7-73f0-4c04-9935-7e9ff2a3d9e5",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        4128,
+        736
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse and strictly validate the AI output, then build the Telegram message.\n// Nothing is sent unless every check passes.\nconst plan = $('Plan Exercise').first().json;\nconst fa = plan.ui_lang === 'fa';\nconst lang = fa ? 'fa' : 'en';\nconst raw = String(($input.first().json || {}).text || '');\nconst start = raw.indexOf('{');\nconst end = raw.lastIndexOf('}');\nlet ex = null;\nlet problem = '';\nif (start === -1 || end <= start) {\n  problem = 'no_json_object';\n} else {\n  try { ex = JSON.parse(raw.slice(start, end + 1)); } catch (err) { problem = 'invalid_json'; }\n}\nconst txt = (v) => (typeof v === 'string' ? v.trim() : '');\nconst esc = (v) => txt(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nif (!problem && (!ex || typeof ex !== 'object' || Array.isArray(ex))) problem = 'not_an_object';\nif (!problem) {\n  if (ex.language !== lang) problem = 'wrong_language';\n  else if (ex.format !== plan.exercise_format) problem = 'wrong_format';\n  else if (ex.goal !== plan.exercise_goal) problem = 'wrong_goal';\n  else {\n    for (const key of ['title', 'instructions', 'cognitive_process', 'scientific_rationale', 'evidence_note']) {\n      if (!txt(ex[key])) { problem = 'missing_' + key; break; }\n    }\n  }\n}\n// Duration must be a whole number of minutes from 1 to 10 (same rule as the prompt).\nconst minutes = Number(ex && ex.duration_minutes);\nif (!problem && (!Number.isInteger(minutes) || minutes < 1 || minutes > 10)) problem = 'bad_duration';\nlet options = [];\nlet correctIndex = -1;\nif (!problem && ex.format === 'online') {\n  options = Array.isArray(ex.options) ? ex.options.map(txt) : [];\n  const distinct = new Set(options.map((o) => o.toLowerCase()));\n  const answer = txt(ex.correct_answer);\n  if (ex.interaction_type !== 'multiple_choice') problem = 'wrong_interaction_type';\n  else if (!txt(ex.question)) problem = 'missing_question';\n  else if (options.length !== 4 || options.some((o) => !o) || distinct.size !== 4) problem = 'bad_options';\n  else if (options.filter((o) => o === answer).length !== 1) problem = 'bad_correct_answer';\n  else if (!txt(ex.answer_explanation)) problem = 'missing_answer_explanation';\n  else correctIndex = options.indexOf(answer);\n}\nif (!problem && ex.format === 'offline') {\n  if (!txt(ex.offline_activity)) problem = 'missing_offline_activity';\n  else if (!txt(ex.reflection_question)) problem = 'missing_reflection_question';\n}\n\n// Language check on every user-facing field.\n// Persian: each prose field needs Persian words; a few Latin scientific terms or\n// abbreviations (fMRI, n-back) are allowed, whole English sentences are not.\n// English: no Persian/Arabic script anywhere, prose fields need Latin letters.\nconst PERSIAN = /[\\u0600-\\u06FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF]/;\nconst isEnglishWord = (w) => !PERSIAN.test(w) && (w.match(/[A-Za-z]/g) || []).length >= 4 && (w.match(/[a-z]/g) || []).length >= 2;\nconst languageIssue = (value, prose) => {\n  const s = txt(value);\n  if (!s) return '';\n  if (fa) {\n    const words = s.split(/\\s+/).filter(Boolean);\n    const faWords = words.filter((w) => PERSIAN.test(w)).length;\n    const enWords = words.filter(isEnglishWord).length;\n    if (prose && faWords === 0) return 'not_persian';\n    const allowed = faWords === 0 ? 0 : Math.max(1, Math.floor(faWords * 0.15));\n    if (enWords > allowed) return 'too_much_english';\n    return '';\n  }\n  if (PERSIAN.test(s)) return 'not_english';\n  if (prose && !/[A-Za-z]/.test(s)) return 'not_english';\n  return '';\n};\nif (!problem) {\n  const checks = [['title', true], ['instructions', true], ['cognitive_process', true], ['scientific_rationale', true], ['evidence_note', true]];\n  if (ex.format === 'online') checks.push(['question', true], ['answer_explanation', true]);\n  else checks.push(['offline_activity', true], ['reflection_question', true]);\n  for (const [key, prose] of checks) {\n    const issue = languageIssue(ex[key], prose);\n    if (issue) { problem = issue + '_' + key; break; }\n  }\n  if (!problem && ex.format === 'online') {\n    for (let i = 0; i < options.length; i++) {\n      const issue = languageIssue(options[i], false);\n      if (issue) { problem = issue + '_option_' + i; break; }\n    }\n  }\n}\n\nconst GOALS = { concentration: ['Concentration', 'تمرکز'], memory: ['Memory', 'حافظه'], attention: ['Attention', 'توجه'], problem_solving: ['Problem solving', 'حل مسئله'], mental_flexibility: ['Mental flexibility', 'انعطاف‌پذیری ذهنی'], motor_coordination: ['Motor coordination', 'هماهنگی حرکتی'] };\nconst LEVELS = { easy: ['Easy', 'آسان'], medium: ['Medium', 'متوسط'], hard: ['Challenging', 'چالشی'] };\nconst L = (en, faText) => (fa ? faText : en);\nconst letters = fa ? ['الف', 'ب', 'ج', 'د'] : ['A', 'B', 'C', 'D'];\nlet message = '';\nlet feedback = '';\nif (!problem) {\n  const goal = GOALS[ex.goal][fa ? 1 : 0];\n  const level = LEVELS[ex.difficulty] ? LEVELS[ex.difficulty][fa ? 1 : 0] : '';\n  const meta = '🎯 ' + goal + ' · ⏱ ' + minutes + L(' min', ' دقیقه') + (level ? ' · ' + level : '') + ' · ' + (ex.format === 'online' ? L('🎮 Online', '🎮 آنلاین') : L('👐 Offline', '👐 آفلاین'));\n  const lines = ['🧠 <b>' + esc(ex.title) + '</b>', meta, '', esc(ex.instructions)];\n  if (ex.format === 'online') {\n    lines.push('', '❓ <b>' + esc(ex.question) + '</b>', '');\n    options.forEach((o, i) => lines.push('<b>' + letters[i] + ')</b> ' + esc(o)));\n  } else {\n    lines.push('', L('📝 <b>Activity</b>', '📝 <b>فعالیت</b>'), esc(ex.offline_activity));\n    lines.push('', L('🤔 <b>Reflection</b>', '🤔 <b>سؤال برای فکر کردن</b>'), esc(ex.reflection_question));\n  }\n  lines.push('', L('🔬 <b>What this practises:</b> ', '🔬 <b>مهارتی که تمرین می‌کنی:</b> ') + esc(ex.cognitive_process));\n  lines.push(L('💡 <b>Why:</b> ', '💡 <b>چرا:</b> ') + esc(ex.scientific_rationale));\n  lines.push('', 'ℹ️ <i>' + esc(ex.evidence_note) + '</i>');\n  if (ex.format === 'online') lines.push('', L('👇 Pick your answer:', '👇 جوابت رو انتخاب کن:'));\n  message = lines.join('\\n');\n  if (ex.format === 'online') {\n    feedback = L('<b>Correct answer:</b> ', '<b>جواب درست:</b> ') + letters[correctIndex] + ') ' + esc(options[correctIndex]) + '\\n\\n' + esc(ex.answer_explanation);\n  }\n  if (message.length > 3800) problem = 'message_too_long';\n}\n\nreturn [{ json: {\n  valid: !problem,\n  problem,\n  exercise_id: plan.exercise_id,\n  telegram_user_id: plan.telegram_user_id,\n  chat_id: plan.chat_id,\n  ui_lang: lang,\n  goal: plan.exercise_goal,\n  format: plan.exercise_format,\n  message_text: problem ? '' : message,\n  correct_option: problem ? -1 : correctIndex,\n  feedback_text: problem ? '' : feedback,\n  option_labels: letters,\n} }];"
+      },
+      "id": "b1b44201-bc4e-4e22-9ef5-6c877ce289b2",
+      "name": "Validate Exercise",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4400,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.valid }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d1e0108a-b6f3-48eb-9301-9e542f2c596c",
+      "name": "Exercise Ready?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4624,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "REPLACE_WITH_YOUR_DATA_TABLE_ID",
+          "cachedResultName": "neurodaily_users (create this table first)"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "telegram_user_id",
+              "keyValue": "={{ $json.telegram_user_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "value": {
+            "last_exercise_format": "={{ $json.format }}",
+            "last_exercise_goal": "={{ $json.goal }}",
+            "current_exercise_id": "={{ $json.exercise_id }}",
+            "current_correct_option": "={{ $json.correct_option }}",
+            "current_exercise_feedback": "={{ $json.feedback_text }}",
+            "updated_at": "={{ $now.toISO() }}"
+          },
+          "schema": [
+            {
+              "id": "last_exercise_format",
+              "displayName": "last_exercise_format",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_exercise_goal",
+              "displayName": "last_exercise_goal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "current_exercise_id",
+              "displayName": "current_exercise_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "current_correct_option",
+              "displayName": "current_correct_option",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "current_exercise_feedback",
+              "displayName": "current_exercise_feedback",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4ccc0300-0ed1-4c75-a077-9a03e3e63180",
+      "name": "Save Exercise Key",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        4848,
+        368
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ !$json[\"error\"] && !!$json[\"id\"] }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "407d1f88-e7f0-414e-9759-c7817e911624",
+      "name": "Exercise Saved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5072,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $(\"Validate Exercise\").first().json.format }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "online"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d398c557-5229-4126-a929-33f2eb84f45f",
+      "name": "Online or Offline?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5296,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $(\"Validate Exercise\").first().json.chat_id }}",
+        "text": "={{ $(\"Validate Exercise\").first().json.message_text }}",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ $(\"Validate Exercise\").first().json.option_labels[0] }}",
+                    "additionalFields": {
+                      "callback_data": "={{ \"ans:\" + $(\"Validate Exercise\").first().json.exercise_id + \":0\" }}"
+                    }
+                  },
+                  {
+                    "text": "={{ $(\"Validate Exercise\").first().json.option_labels[1] }}",
+                    "additionalFields": {
+                      "callback_data": "={{ \"ans:\" + $(\"Validate Exercise\").first().json.exercise_id + \":1\" }}"
+                    }
+                  },
+                  {
+                    "text": "={{ $(\"Validate Exercise\").first().json.option_labels[2] }}",
+                    "additionalFields": {
+                      "callback_data": "={{ \"ans:\" + $(\"Validate Exercise\").first().json.exercise_id + \":2\" }}"
+                    }
+                  },
+                  {
+                    "text": "={{ $(\"Validate Exercise\").first().json.option_labels[3] }}",
+                    "additionalFields": {
+                      "callback_data": "={{ \"ans:\" + $(\"Validate Exercise\").first().json.exercise_id + \":3\" }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "c3ef7e57-fde2-4f61-80cf-18541d22a4bc",
+      "name": "Send Online Exercise",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        5520,
+        224
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "REPLACE_WITH_YOUR_DATA_TABLE_ID",
+          "cachedResultName": "neurodaily_users (create this table first)"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "telegram_user_id",
+              "keyValue": "={{ $(\"Validate Exercise\").first().json.telegram_user_id }}"
+            },
+            {
+              "keyName": "current_exercise_id",
+              "keyValue": "={{ $(\"Validate Exercise\").first().json.exercise_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "value": {
+            "last_exercise_format": "={{ $(\"Plan Exercise\").first().json.last_exercise_format }}",
+            "last_exercise_goal": "={{ $(\"Plan Exercise\").first().json.last_exercise_goal }}",
+            "current_exercise_id": "={{ $(\"Plan Exercise\").first().json.current_exercise_id }}",
+            "current_correct_option": "={{ $(\"Plan Exercise\").first().json.current_correct_option }}",
+            "current_exercise_feedback": "={{ $(\"Plan Exercise\").first().json.current_exercise_feedback }}",
+            "updated_at": "={{ $now.toISO() }}"
+          },
+          "schema": [
+            {
+              "id": "last_exercise_format",
+              "displayName": "last_exercise_format",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_exercise_goal",
+              "displayName": "last_exercise_goal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "current_exercise_id",
+              "displayName": "current_exercise_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "current_correct_option",
+              "displayName": "current_correct_option",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "current_exercise_feedback",
+              "displayName": "current_exercise_feedback",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "01848068-e82a-46d7-8d57-b40d1723fb69",
+      "name": "Restore Previous Exercise",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        5744,
+        320
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $(\"Plan Exercise\").first().json.chat_id }}",
+        "text": "={{ $(\"Plan Exercise\").first().json.ui_lang === \"fa\" ? \"⚠️ متأسفانه الان نتونستم یه تمرین مناسب آماده کنم. لطفاً چند لحظه دیگه دوباره امتحان کن.\" : \"⚠️ Sorry, I couldn't prepare a good exercise right now. Please try again in a moment.\" }}",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ $(\"Plan Exercise\").first().json.ui_lang === \"fa\" ? \"🔄 دوباره امتحان کن\" : \"🔄 Try again\" }}",
+                    "additionalFields": {
+                      "callback_data": "menu:practice"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ $(\"Plan Exercise\").first().json.ui_lang === \"fa\" ? \"🏠 منوی اصلی\" : \"🏠 Main menu\" }}",
+                    "additionalFields": {
+                      "callback_data": "set:back"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "b8028355-1676-4c35-bb2a-9ecdc5025ff4",
+      "name": "Send Exercise Unavailable",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        5296,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $(\"Validate Exercise\").first().json.chat_id }}",
+        "text": "={{ $(\"Validate Exercise\").first().json.message_text }}",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ $(\"Validate Exercise\").first().json.ui_lang === \"fa\" ? \"🎮 تمرین جدید\" : \"🎮 New exercise\" }}",
+                    "additionalFields": {
+                      "callback_data": "menu:practice"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ $(\"Validate Exercise\").first().json.ui_lang === \"fa\" ? \"🏠 منوی اصلی\" : \"🏠 Main menu\" }}",
+                    "additionalFields": {
+                      "callback_data": "set:back"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "c881c85b-200c-40a7-bb6f-682f6dc151be",
+      "name": "Send Offline Exercise",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        5520,
+        416
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e1",
+              "name": "answer_exercise_id",
+              "type": "string",
+              "value": "={{ $json.callback_data.split(\":\")[1] || \"\" }}"
+            },
+            {
+              "id": "e2",
+              "name": "answer_index",
+              "type": "number",
+              "value": "={{ [\"0\", \"1\", \"2\", \"3\"].includes($json.callback_data.split(\":\")[2]) ? Number($json.callback_data.split(\":\")[2]) : -1 }}"
+            },
+            {
+              "id": "e3",
+              "name": "answer_active",
+              "type": "boolean",
+              "value": "={{ !!$json.current_exercise_id && $json.callback_data.split(\":\")[1] === $json.current_exercise_id && $json.current_correct_option >= 0 && !!$json.current_exercise_feedback && [\"0\", \"1\", \"2\", \"3\"].includes($json.callback_data.split(\":\")[2]) }}"
+            },
+            {
+              "id": "e4",
+              "name": "answer_correct",
+              "type": "boolean",
+              "value": "={{ [\"0\", \"1\", \"2\", \"3\"].includes($json.callback_data.split(\":\")[2]) && Number($json.callback_data.split(\":\")[2]) === $json.current_correct_option }}"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "a00d1495-be32-4907-af8f-9f0c94c31c7d",
+      "name": "Evaluate Answer",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3024,
+        2432
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.answer_active }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "79b05c97-361b-47d8-9717-29a4a12c9bf3",
+      "name": "Answer Still Active?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3248,
+        2432
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "REPLACE_WITH_YOUR_DATA_TABLE_ID",
+          "cachedResultName": "neurodaily_users (create this table first)"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "telegram_user_id",
+              "keyValue": "={{ $json.telegram_user_id }}"
+            },
+            {
+              "keyName": "current_exercise_id",
+              "keyValue": "={{ $json.answer_exercise_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "value": {
+            "current_exercise_id": "={{ \"answered:\" + $json.answer_exercise_id }}",
+            "current_correct_option": "={{ -1 }}",
+            "current_exercise_feedback": "={{ \"\" }}",
+            "updated_at": "={{ $now.toISO() }}"
+          },
+          "schema": [
+            {
+              "id": "current_exercise_id",
+              "displayName": "current_exercise_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "current_correct_option",
+              "displayName": "current_correct_option",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "current_exercise_feedback",
+              "displayName": "current_exercise_feedback",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a080c4b5-26bc-4e92-a173-82df36f3c9c6",
+      "name": "Invalidate Answered Exercise",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3472,
+        2368
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "editMessageText",
+        "chatId": "={{ $(\"Evaluate Answer\").first().json.chat_id }}",
+        "messageId": "={{ $(\"Evaluate Answer\").first().json.message_id }}",
+        "text": "={{ ((($(\"Telegram Trigger\").first().json.callback_query || {}).message || {}).text || \"\").replace(/&/g, \"&amp;\").replace(/</g, \"&lt;\").replace(/>/g, \"&gt;\") + \"\\n\\n✔️ \" + ($(\"Evaluate Answer\").first().json.ui_lang === \"fa\" ? \"جواب تو: \" + [\"الف\", \"ب\", \"ج\", \"د\"][$(\"Evaluate Answer\").first().json.answer_index] : \"Your answer: \" + [\"A\", \"B\", \"C\", \"D\"][$(\"Evaluate Answer\").first().json.answer_index]) }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "2fa50ac8-26af-4463-abc9-4f0c1356d5a1",
+      "name": "Remove Answer Buttons",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3696,
+        2368
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $(\"Evaluate Answer\").first().json.chat_id }}",
+        "text": "={{ (() => { const ev = $(\"Evaluate Answer\").first().json; const fa = ev.ui_lang === \"fa\"; const expired = fa ? \"⌛ این تمرین دیگه فعال نیست. برای یه تمرین جدید روی «تمرین جدید» بزن.\" : \"⌛ This exercise is no longer active. Tap New exercise to get a fresh one.\"; if (!ev.answer_active || !$(\"Invalidate Answered Exercise\").isExecuted) return expired; const row = $(\"Invalidate Answered Exercise\").first().json; if (row.error) return fa ? \"⚠️ متأسفانه الان نتونستم جوابت رو بررسی کنم. لطفاً یه تمرین جدید بگیر.\" : \"⚠️ Sorry, I couldn't check your answer right now. Please get a new exercise.\"; if (!row.id) return expired; return (ev.answer_correct ? (fa ? \"✅ آفرین، درسته!\" : \"✅ Correct, well done!\") : (fa ? \"❌ این بار نه، ولی تلاش خوبی بود.\" : \"❌ Not quite this time, good try.\")) + \"\\n\\n\" + ev.current_exercise_feedback; })() }}",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ $(\"Evaluate Answer\").first().json.ui_lang === \"fa\" ? \"🎮 تمرین جدید\" : \"🎮 New exercise\" }}",
+                    "additionalFields": {
+                      "callback_data": "menu:practice"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ $(\"Evaluate Answer\").first().json.ui_lang === \"fa\" ? \"🏠 منوی اصلی\" : \"🏠 Main menu\" }}",
+                    "additionalFields": {
+                      "callback_data": "set:back"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "16d76ea1-e168-40b6-b06b-ba71ac002b60",
+      "name": "Send Answer Feedback",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3024,
+        2240
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $(\"Route Next Screen\").item.json.chat_id }}",
+        "text": "={{ ($(\"Route Next Screen\").item.json.ui_lang === \"fa\" ? \"🧠 برای شروع یا ادامه، /start رو بفرست.\" : \"🧠 Send /start to begin or continue with NeuroDaily.\") }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "836fe9d4-38a2-4da3-9c75-bcfcc4c2c994",
+      "name": "Send Start Hint",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3024,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "l1",
+              "name": "language",
+              "type": "string",
+              "value": "={{ $json.callback_data.split(\":\")[1] }}"
+            },
+            {
+              "id": "l2",
+              "name": "ui_lang",
+              "type": "string",
+              "value": "={{ $json.callback_data.split(\":\")[1] }}"
+            },
+            {
+              "id": "l3",
+              "name": "onboarding_step",
+              "type": "string",
+              "value": "={{ $json.onboarding_completed ? \"completed\" : \"goals\" }}"
+            },
+            {
+              "id": "l4",
+              "name": "save_profile",
+              "type": "boolean",
+              "value": "={{ true }}"
+            },
+            {
+              "id": "l5",
+              "name": "next_screen",
+              "type": "string",
+              "value": "={{ $json.onboarding_completed ? \"settings_saved\" : \"language_confirmed\" }}"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "7c6ef472-be84-4d58-b49b-694fd960f73d",
+      "name": "Apply Language Choice",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1552,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "g1",
+              "name": "cognitive_goals",
+              "type": "string",
+              "value": "={{ $json.cognitive_goals.split(\",\").filter(g => g).includes($json.callback_data.split(\":\")[1]) ? $json.cognitive_goals.split(\",\").filter(g => g && g !== $json.callback_data.split(\":\")[1]).join(\",\") : $json.cognitive_goals.split(\",\").filter(g => g).concat([$json.callback_data.split(\":\")[1]]).join(\",\") }}"
+            },
+            {
+              "id": "g2",
+              "name": "save_profile",
+              "type": "boolean",
+              "value": "={{ true }}"
+            },
+            {
+              "id": "g3",
+              "name": "next_screen",
+              "type": "string",
+              "value": "goals_picker_edit"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "fddf3715-5872-4d5e-b85f-dfa1ecc9a322",
+      "name": "Toggle Cognitive Goal",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1552,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d1",
+              "name": "onboarding_step",
+              "type": "string",
+              "value": "={{ $json.onboarding_completed ? \"completed\" : ($json.cognitive_goals ? \"preference\" : \"goals\") }}"
+            },
+            {
+              "id": "d2",
+              "name": "save_profile",
+              "type": "boolean",
+              "value": "={{ !!$json.cognitive_goals }}"
+            },
+            {
+              "id": "d3",
+              "name": "next_screen",
+              "type": "string",
+              "value": "={{ !$json.cognitive_goals ? \"goals_empty\" : ($json.onboarding_completed ? \"settings_saved\" : \"preference_picker\") }}"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "d773dede-b98d-455b-b44f-23ba0d6296ca",
+      "name": "Confirm Cognitive Goals",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1552,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "p1",
+              "name": "exercise_preference",
+              "type": "string",
+              "value": "={{ $json.callback_data.split(\":\")[1] }}"
+            },
+            {
+              "id": "p2",
+              "name": "onboarding_step",
+              "type": "string",
+              "value": "{{ $json.onboarding_completed ? \"completed\" : \"timezone\" }}"
+            },
+            {
+              "id": "p3",
+              "name": "onboarding_completed",
+              "type": "boolean",
+              "value": "={{ $json.onboarding_completed ? true : false }}"
+            },
+            {
+              "id": "p4",
+              "name": "save_profile",
+              "type": "boolean",
+              "value": "={{ true }}"
+            },
+            {
+              "id": "p5",
+              "name": "next_screen",
+              "type": "string",
+              "value": "={{ $json.onboarding_completed ? \"settings_saved\" : \"timezone_selection\" }}"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "45f658c1-da85-4016-b667-b9c6f25a3954",
+      "name": "Apply Exercise Preference",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1552,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "m1",
+              "name": "save_profile",
+              "type": "boolean",
+              "value": "={{ false }}"
+            },
+            {
+              "id": "m2",
+              "name": "next_screen",
+              "type": "string",
+              "value": "={{ $json.user_exists && $json.onboarding_completed ? ($json.callback_data.startsWith(\"ans:\") ? \"exercise_answer\" : (({\"menu:practice\": \"daily_practice\", \"menu:progress\": \"coming_soon\", \"menu:settings\": \"settings_menu\", \"set:lang\": \"language_picker\", \"set:goals\": \"goals_picker\", \"set:pref\": \"preference_picker\", \"set:back\": \"main_menu\"})[$json.callback_data] || \"main_menu\")) : \"start_hint\" }}"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "9494b9bb-7a30-4ff7-973d-7356690b13c0",
+      "name": "Resolve Menu or Other Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1552,
+        1184
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "callback",
+        "queryId": "={{ $json.callback_query_id }}",
+        "additionalFields": {}
+      },
+      "id": "4963d691-1fa7-4a4e-9648-d014a587007d",
+      "name": "Acknowledge Button Tap",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1328,
+        1520
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $(\"Route Next Screen\").item.json.ui_lang === \"fa\"\n? \"🌍 منطقه زمانی خودت رو انتخاب کن:\\n\\nزمان ارسال تمرین روزانه نورودیلی بر اساس این انتخاب، هر روز ساعت ۹ صبح خواهد بود.\\n\\nاگر منطقه زمانی‌ات در فهرست نیست، گزینه «سایر» رو انتخاب کن.\"\n: \"🌍 Choose your time zone:\\n\\nYour NeuroDaily daily exercise will arrive every day at 9:00 AM in your selected time zone.\\n\\nIf your time zone isn't listed, choose Other.\" }}",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "🇮🇷 Tehran",
+                    "additionalFields": {
+                      "callback_data": "timezone:Asia/Tehran"
+                    }
+                  },
+                  {
+                    "text": "🇩🇪 Berlin",
+                    "additionalFields": {
+                      "callback_data": "timezone:Europe/Berlin"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "🇬🇧 London",
+                    "additionalFields": {
+                      "callback_data": "timezone:Europe/London"
+                    }
+                  },
+                  {
+                    "text": "🇺🇸 New York",
+                    "additionalFields": {
+                      "callback_data": "timezone:America/New_York"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "🇺🇸 Los Angeles",
+                    "additionalFields": {
+                      "callback_data": "timezone:America/Los_Angeles"
+                    }
+                  },
+                  {
+                    "text": "🇦🇪 Dubai",
+                    "additionalFields": {
+                      "callback_data": "timezone:Asia/Dubai"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "🇮🇳 Kolkata",
+                    "additionalFields": {
+                      "callback_data": "timezone:Asia/Kolkata"
+                    }
+                  },
+                  {
+                    "text": "🇯🇵 Tokyo",
+                    "additionalFields": {
+                      "callback_data": "timezone:Asia/Tokyo"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Other",
+                    "additionalFields": {
+                      "callback_data": "timezone:other"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3136,
+        1344
+      ],
+      "id": "f5960c81-6eec-4e0d-a035-8d0ae2d5755d",
+      "name": "Send a text message"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.callback_data }}",
+                    "rightValue": "timezone:other",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "258ff10b-cc29-43db-90bc-5d9fcf22f253"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Other"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "c1559094-b34c-48fd-b2fd-205f630da1b3",
+                    "leftValue": "={{ $json.callback_data }}",
+                    "rightValue": "^timezone:(Asia/Tehran|Europe/Berlin|Europe/London|America/New_York|America/Los_Angeles|Asia/Dubai|Asia/Kolkata|Asia/Tokyo)$",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Selected Timezone"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        1776,
+        912
+      ],
+      "id": "1ff1430d-66ae-4702-b26c-482ab841dac4",
+      "name": "Route Timezone Choice"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_YOUR_DATA_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "neurodaily_users (create this table first)"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "telegram_user_id",
+              "keyValue": "={{ $json.telegram_user_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "onboarding_completed": "={{ true }}",
+            "timezone": "={{ $json.callback_data.replace(\"timezone:\", \"\") }}",
+            "updated_at": "={{ $now.toISO() }}",
+            "onboarding_step": "completed"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "telegram_user_id",
+              "displayName": "telegram_user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "first_name",
+              "displayName": "first_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "language",
+              "displayName": "language",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "cognitive_goals",
+              "displayName": "cognitive_goals",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "exercise_preference",
+              "displayName": "exercise_preference",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "onboarding_step",
+              "displayName": "onboarding_step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "onboarding_completed",
+              "displayName": "onboarding_completed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "registered_at",
+              "displayName": "registered_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_exercise_format",
+              "displayName": "last_exercise_format",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_exercise_goal",
+              "displayName": "last_exercise_goal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "current_exercise_id",
+              "displayName": "current_exercise_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "current_correct_option",
+              "displayName": "current_correct_option",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "current_exercise_feedback",
+              "displayName": "current_exercise_feedback",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "timezone",
+              "displayName": "timezone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_daily_delivery_date",
+              "displayName": "last_daily_delivery_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2048,
+        1008
+      ],
+      "id": "fd48d896-0bba-4d4f-82b5-c38bcbe1587a",
+      "name": "Save User Timezone"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $(\"Route User Action\").item.json.chat_id }}",
+        "text": "={{ $json.language === \"fa\"\n? \"🎉 ثبت‌نامت در نورودیلی کامل شد!\\n\\nاز این به بعد، تمرین روزانه‌ات هر روز ساعت ۹ صبح به وقت منطقه زمانی انتخاب‌شده برات ارسال می‌شه.\\n\\n🧠 آماده‌ای ذهنت رو به چالش بکشی؟\"\n: \"🎉 You're all set! Welcome to NeuroDaily.\\n\\nYour daily cognitive exercise will arrive every day at 9:00 AM in your selected time zone.\\n\\n🧠 Ready to challenge your mind?\" }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2272,
+        1008
+      ],
+      "id": "ac42d88c-5908-45d5-9e94-4ed7c76272e3",
+      "name": "Timezone Saved Confirmation"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_YOUR_DATA_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "neurodaily_users (create this table first)"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "telegram_user_id",
+              "keyValue": "={{ $json.telegram_user_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "onboarding_completed": false,
+            "onboarding_step": "timezone_custom",
+            "updated_at": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "telegram_user_id",
+              "displayName": "telegram_user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "first_name",
+              "displayName": "first_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "language",
+              "displayName": "language",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "cognitive_goals",
+              "displayName": "cognitive_goals",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "exercise_preference",
+              "displayName": "exercise_preference",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "onboarding_step",
+              "displayName": "onboarding_step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "onboarding_completed",
+              "displayName": "onboarding_completed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "registered_at",
+              "displayName": "registered_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_exercise_format",
+              "displayName": "last_exercise_format",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_exercise_goal",
+              "displayName": "last_exercise_goal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "current_exercise_id",
+              "displayName": "current_exercise_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "current_correct_option",
+              "displayName": "current_correct_option",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "current_exercise_feedback",
+              "displayName": "current_exercise_feedback",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "timezone",
+              "displayName": "timezone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_daily_delivery_date",
+              "displayName": "last_daily_delivery_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2000,
+        816
+      ],
+      "id": "2fd110e2-91c3-43e1-8c3e-b630991539d1",
+      "name": "Mark Custom Timezone Pending"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $(\"Route User Action\").item.json.chat_id }}",
+        "text": "={{ $(\"Route User Action\").item.json.ui_lang === \"fa\"\n? \"🌍 لطفاً منطقه زمانی خودت رو با فرمت استاندارد وارد کن.\\n\\nمثلاً:\\nEurope/Paris\\nAmerica/Toronto\\nAsia/Dubai\\n\\nمی‌تونی نام منطقه زمانی رو از فهرست زیر پیدا کنی:\\nhttps://en.wikipedia.org/wiki/List_of_tz_database_time_zones\"\n: \"🌍 Please enter your time zone using its IANA identifier.\\n\\nFor example:\\nEurope/Paris\\nAmerica/Toronto\\nAsia/Dubai\\n\\nYou can find valid time zone names here:\\nhttps://en.wikipedia.org/wiki/List_of_tz_database_time_zones\" }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2224,
+        816
+      ],
+      "id": "0a9d5e8c-2635-4578-b171-b4c78344aa24",
+      "name": "Ask for Custom Timezone"
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Normalize Telegram Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Telegram Update": {
+      "main": [
+        [
+          {
+            "node": "Look Up User",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Look Up User": {
+      "main": [
+        [
+          {
+            "node": "Build User Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build User Context": {
+      "main": [
+        [
+          {
+            "node": "Route Update Type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Update Type": {
+      "main": [
+        [
+          {
+            "node": "Route User Action",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Acknowledge Button Tap",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Route User Action",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        [
+          {
+            "node": "Route User Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route User Action": {
+      "main": [
+        [
+          {
+            "node": "Prepare Start Screen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Apply Language Choice",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Toggle Cognitive Goal",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Confirm Cognitive Goals",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Apply Exercise Preference",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Route Timezone Choice",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resolve Menu or Other Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Start Screen": {
+      "main": [
+        [
+          {
+            "node": "Stage Profile Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stage Profile Update": {
+      "main": [
+        [
+          {
+            "node": "Needs Database Save?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs Database Save?": {
+      "main": [
+        [
+          {
+            "node": "Save User Profile",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check Save Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save User Profile": {
+      "main": [
+        [
+          {
+            "node": "Check Save Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Save Result": {
+      "main": [
+        [
+          {
+            "node": "Route Next Screen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Next Screen": {
+      "main": [
+        [
+          {
+            "node": "Send Welcome & Language Picker",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Language Confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Cognitive Goals Picker",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Goals Checkmarks",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Exercise Preference Picker",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Registration Complete & Menu",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Main Menu",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Settings Menu",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Coming Soon Notice",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Service Error",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Plan Exercise",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Evaluate Answer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Start Hint",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Language Confirmation": {
+      "main": [
+        [
+          {
+            "node": "Send Cognitive Goals Picker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan Exercise": {
+      "main": [
+        [
+          {
+            "node": "Generate Exercise",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Exercise": {
+      "main": [
+        [
+          {
+            "node": "Validate Exercise",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Exercise Unavailable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate Exercise",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Exercise": {
+      "main": [
+        [
+          {
+            "node": "Exercise Ready?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Exercise Ready?": {
+      "main": [
+        [
+          {
+            "node": "Save Exercise Key",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Exercise Unavailable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Exercise Key": {
+      "main": [
+        [
+          {
+            "node": "Exercise Saved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Exercise Saved?": {
+      "main": [
+        [
+          {
+            "node": "Online or Offline?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Exercise Unavailable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Online or Offline?": {
+      "main": [
+        [
+          {
+            "node": "Send Online Exercise",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Offline Exercise",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Online Exercise": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Restore Previous Exercise",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Restore Previous Exercise": {
+      "main": [
+        [
+          {
+            "node": "Send Exercise Unavailable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Offline Exercise": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Restore Previous Exercise",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate Answer": {
+      "main": [
+        [
+          {
+            "node": "Answer Still Active?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer Still Active?": {
+      "main": [
+        [
+          {
+            "node": "Invalidate Answered Exercise",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Answer Feedback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Invalidate Answered Exercise": {
+      "main": [
+        [
+          {
+            "node": "Remove Answer Buttons",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Answer Buttons": {
+      "main": [
+        [
+          {
+            "node": "Send Answer Feedback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply Language Choice": {
+      "main": [
+        [
+          {
+            "node": "Stage Profile Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Toggle Cognitive Goal": {
+      "main": [
+        [
+          {
+            "node": "Stage Profile Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirm Cognitive Goals": {
+      "main": [
+        [
+          {
+            "node": "Stage Profile Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply Exercise Preference": {
+      "main": [
+        [
+          {
+            "node": "Stage Profile Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve Menu or Other Input": {
+      "main": [
+        [
+          {
+            "node": "Stage Profile Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Timezone Choice": {
+      "main": [
+        [
+          {
+            "node": "Mark Custom Timezone Pending",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save User Timezone",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save User Timezone": {
+      "main": [
+        [
+          {
+            "node": "Timezone Saved Confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Custom Timezone Pending": {
+      "main": [
+        [
+          {
+            "node": "Ask for Custom Timezone",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "pinData": {},
+  "active": false
+}
